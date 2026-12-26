@@ -41,3 +41,4 @@ coverage/
 # ===== Reference Materials (large binaries kept locally only) =====
 google_drive/*.png
 google_drive/*.pdf
+tsconfig.tsbuildinfo
