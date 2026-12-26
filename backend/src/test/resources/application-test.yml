@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:krikbuzz-test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  flyway:
+    enabled: false
+
+krikbuzz:
+  simulator:
+    enabled: false
+    interval-ms: 2500
+  admin:
+    email: admin@krikbuzz.test
+    password: Admin@Test123
+  jwt:
+    secret: krikbuzz-test-secret-key-0123456789-abcdefgh
+    expiry-minutes: 60
+  ai:
+    provider: fallback
+  chat:
+    rate-limit-count: 5
+    rate-limit-window-ms: 10000
+
+logging:
+  level:
+    com.krikbuzz: WARN
+    org.hibernate: WARN
