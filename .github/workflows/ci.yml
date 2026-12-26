@@ -1,0 +1,16 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain probe
+        run: |
+          java -version 2>&1 | head -1
+          mvn -v | head -1
+          docker version --format '{{.Server.Version}}'
+          node -v
+          echo "::notice title=probe::java=$(java -version 2>&1 | head -1 | tr -d '\"') mvn=$(mvn -v | head -1) docker=$(docker version --format '{{.Server.Version}}') node=$(node -v)"
