@@ -1,0 +1,43 @@
+# ===== Node / Frontend =====
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+.eslintcache
+
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===== IDE / Editor =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*.snap
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Environment / Secrets =====
+.env
+.env.*
+!.env.example
+*.env
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Build / Coverage =====
+coverage/
+.nyc_output/
+
+# ===== Reference Materials (large binaries kept locally only) =====
+google_drive/*.png
+google_drive/*.pdf
