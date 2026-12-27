@@ -1,0 +1,83 @@
+# Krikbuzz Live — full stack orchestration
+# Usage:
+#   cp .env.example .env   (edit values as needed)
+#   docker compose up --build -d
+#
+# Brings up three services:
+#   db      — PostgreSQL 16 (Flyway schema lives in the backend image)
+#   backend — Spring Boot API + WebSocket + demo simulator (port 8080)
+#   frontend— nginx serving the React SPA, proxying /api + /ws (port 5173)
+
+name: krikbuzz
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: krikbuzz-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-krikbuzz}
+      POSTGRES_USER: ${DB_USER:-krikbuzz}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-krikbuzz}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-krikbuzz} -d ${DB_NAME:-krikbuzz}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: docker/backend/Dockerfile
+    container_name: krikbuzz-backend
+    restart: unless-stopped
+    environment:
+      # Datasource — point at the db service container
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-krikbuzz}
+      DB_USER: ${DB_USER:-krikbuzz}
+      DB_PASSWORD: ${DB_PASSWORD:-krikbuzz}
+      # Flyway runs migrations on startup
+      FLYWAY_ENABLED: "true"
+      # JWT — always override in production
+      JWT_SECRET: ${JWT_SECRET:-krikbuzz-dev-only-secret-change-me-0123456789-abcdefghij}
+      JWT_EXPIRY_MINUTES: ${JWT_EXPIRY_MINUTES:-1440}
+      # AI provider: auto / gemini / openrouter / fallback
+      KRIKBUZZ_AI_PROVIDER: ${KRIKBUZZ_AI_PROVIDER:-fallback}
+      KRIKBUZZ_AI_API_KEY: ${KRIKBUZZ_AI_API_KEY:-}
+      KRIKBUZZ_AI_MODEL: ${KRIKBUZZ_AI_MODEL:-gemini-2.5-flash}
+      KRIKBUZZ_AI_BASE_URL: ${KRIKBUZZ_AI_BASE_URL:-}
+      KRIKBUZZ_COMMENTARY_ENABLED: ${KRIKBUZZ_COMMENTARY_ENABLED:-true}
+      # Demo simulator
+      KRIKBUZZ_SIMULATOR_ENABLED: ${KRIKBUZZ_SIMULATOR_ENABLED:-true}
+      KRIKBUZZ_SIMULATOR_INTERVAL_MS: ${KRIKBUZZ_SIMULATOR_INTERVAL_MS:-2500}
+      # Admin bootstrap
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123456}
+      # CORS — nginx proxy makes this less critical, but keep permissive for dev
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-*}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: docker/frontend/Dockerfile
+    container_name: krikbuzz-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  db_data:
+    driver: local
